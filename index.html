@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Personal Finance Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+
+<div id="pin-screen">
+    <h2>Finance Tracker Locked</h2>
+
+    <p>Enter your PIN to continue</p>
+
+    <input
+        type="password"
+        id="pin-input"
+        placeholder="Enter your PIN"
+        maxlength="4"
+        inputmode="numeric"
+    >
+
+    <button id="unlock-button">
+        Unlock
+    </button>
+    <button id="change-pin-button">
+    Change PIN
+</button>
+
+    <p id="pin-message"></p>
+</div>
+
+
+    <header class="header">
+        <h1>Finance Tracker</h1>
+        <p>Take control of your money.</p>
+    </header>
+
+    <main class="container">
+       <div id="home-page" class="app-page active">
+
+        <!-- Balance Dashboard -->
+
+        <section class="balance-card">
+
+            <p>Total Balance</p>
+
+            <h1 id="balance">₦0.00</h1>
+
+            <span>Your financial overview</span>
+
+        </section>
+
+
+        <!-- Income and Expenses -->
+
+        <section class="summary">
+
+            <div class="summary-card income-card">
+
+                <h3>Total Income</h3>
+
+                <h2 id="income">₦0.00</h2>
+
+            </div>
+
+
+            <div class="summary-card expense-card">
+
+                <h3>Total Expenses</h3>
+
+                <h2 id="expense">₦0.00</h2>
+
+            </div>
+
+        </section>
+        </div>
+<div id="savings-page" class="app-page">
+
+<!-- SAVINGS GOALS -->
+
+<section class="savings-section">
+
+    <h2>My Savings Goals</h2>
+
+    <p class="form-description">
+        Set a target and track your savings progress.
+    </p>
+
+    <div class="input-group">
+
+        <label for="savings-target">
+            Savings Target (₦)
+        </label>
+
+        <input
+            type="number"
+            id="savings-target"
+            placeholder="Enter your target"
+            min="0.01"
+            step="0.01"
+        >
+
+    </div>
+
+    <button id="set-goal-button" class="add-button">
+        Set Savings Goal
+    </button>
+
+    <div class="savings-progress">
+
+        <h3>My Progress</h3>
+
+        <h2 id="saved-amount">₦0.00</h2>
+
+        <p id="remaining-amount">
+            Remaining: ₦0.00
+        </p>
+
+        <div class="progress-background">
+
+            <div id="progress-bar"></div>
+
+        </div>
+
+        <p id="progress-percentage">0% Completed</p>
+
+    </div>
+
+    <div class="input-group">
+
+        <label for="savings-contribution">
+            Add Money to Savings (₦)
+        </label>
+
+        <input
+            type="number"
+            id="savings-contribution"
+            placeholder="Enter amount saved"
+            min="0.01"
+            step="0.01"
+        >
+
+    </div>
+
+    <button id="add-savings-button" class="add-button">
+        + Add to Savings
+    </button>
+
+</section>
+</div>
+<div id="transactions-page" class="app-page">
+        <!-- Add Transaction -->
+
+        <section class="form-section">
+
+            <h2>Add New Transaction</h2>
+
+            <p class="form-description">
+                Enter your income or expenses below.
+            </p>
+
+            <form id="transaction-form">
+
+                <div class="input-group">
+
+                    <label for="description">
+                        Transaction Description
+                    </label>
+
+                    <input
+                        type="text"
+                        id="description"
+                        placeholder="e.g. Salary, Food, Transport"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label for="amount">
+                        Amount in Naira (₦)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="amount"
+                        placeholder="Enter amount"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label for="type">
+                        Transaction Type
+                    </label>
+
+                    <select id="type">
+
+                        <option value="income">
+                            Income
+                        </option>
+
+                        <option value="expense">
+                            Expense
+                        </option>
+
+                    </select>
+                    <label for="category">Category</label>
+
+<select id="category">
+    <option value="salary">Salary</option>
+    <option value="business">Business</option>
+    <option value="food">Food</option>
+    <option value="transport">Transportation</option>
+    <option value="rent">Rent</option>
+    <option value="electricity">Electricity</option>
+    <option value="education">Education</option>
+    <option value="shopping">Shopping</option>
+    <option value="other">Other</option>
+</select>
+
+                </div>
+
+
+                <button type="submit" class="add-button">
+                    + Add Transaction
+                </button>
+
+            </form>
+
+        </section>
+
+<!-- TRANSACTION HISTORY -->
+
+<section class="history-section">
+
+    <h2>Transaction History</h2>
+
+    <div class="input-group">
+        <label for="search-transaction">Search Transactions</label>
+        <input
+            type="text"
+            id="search-transaction"
+            placeholder="Search by description or category"
+        >
+    </div>
+
+    <div class="input-group">
+        <label for="sort-transactions">Sort Transactions</label>
+        <select id="sort-transactions">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="highest">Highest Amount</option>
+            <option value="lowest">Lowest Amount</option>
+        </select>
+    </div>
+
+    <div class="input-group">
+        <label for="month-filter">Filter by Month</label>
+        <input type="month" id="month-filter">
+    </div>
+
+    <button id="download-report">
+        Download Financial Report
+    </button>
+
+    <div id="transaction-list"></div>
+
+    <p id="empty-message">
+        No transactions yet.
+    </p>
+
+</section>
+</div>
+<div id="analytics-page" class="app-page">
+<section class="analytics-section">
+    <h2>Financial Analytics</h2>
+
+    <div class="analytics-card">
+    <h3>Income vs Expenses</h3>
+
+    <div id="income-expense-chart">
+
+        <p>Income</p>
+        <div class="chart-track">
+            <div id="income-bar" class="chart-bar income-bar"></div>
+        </div>
+
+        <p>Expenses</p>
+        <div class="chart-track">
+            <div id="expense-bar" class="chart-bar expense-bar"></div>
+        </div>
+
+    </div>
+</div>
+
+    <div class="analytics-card">
+        <h3>Financial Summary</h3>
+       <p>Total Income: <span id="chart-income">₦50,000</span></p>
+        <p>Total Expenses: <span id="chart-expense">₦0</span></p>
+        <p>Current Balance: <span id="chart-balance">₦0</span></p>
+    </div>
+</section>
+
+<!-- MONTHLY FINANCIAL REPORT -->
+
+<section class="monthly-report">
+
+    <h2>Monthly Financial Report</h2>
+
+    <div class="analytics-card">
+
+        <label for="report-month">Choose Month</label>
+
+        <input type="month" id="report-month">
+
+        <p>Monthly Income:
+            <span id="monthly-income">₦0</span>
+        </p>
+
+        <p>Monthly Expenses:
+            <span id="monthly-expenses">₦0</span>
+        </p>
+
+        <p>Monthly Balance:
+            <span id="monthly-balance">₦0</span>
+        </p>
+
+    </div>
+
+</section>
+<!-- CATEGORY SPENDING SUMMARY -->
+
+<section class="category-summary">
+
+    <h2>Category Spending Summary</h2>
+
+    <div class="analytics-card">
+
+        <div id="category-summary-list">
+
+            <p>No category spending yet.</p>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- EXPENSE BREAKDOWN CHART -->
+
+<section class="expense-breakdown">
+
+    <h2>Expense Breakdown</h2>
+
+    <div class="analytics-card">
+
+        <canvas id="expense-chart" width="400" height="400"></canvas>
+
+        <div id="expense-legend"></div>
+
+    </div>
+
+</section>
+<!-- BUDGET MANAGEMENT -->
+
+<section class="budget-section">
+
+    <h2>Budget Management</h2>
+
+    <div class="analytics-card">
+
+        <h3>Set Category Budget</h3>
+
+        <label for="budget-category">Choose Category</label>
+
+        <select id="budget-category">
+            <option value="food">Food</option>
+            <option value="transport">Transportation</option>
+            <option value="rent">Rent</option>
+            <option value="electricity">Electricity</option>
+            <option value="education">Education</option>
+            <option value="shopping">Shopping</option>
+            <option value="other">Other</option>
+        </select>
+
+        <label for="budget-amount">Budget Amount (₦)</label>
+
+        <input
+            type="number"
+            id="budget-amount"
+            placeholder="Enter budget amount"
+            min="1"
+        >
+
+        <button type="button" id="set-budget-button">
+            Set Budget
+        </button>
+
+    </div>
+
+    <div class="analytics-card">
+
+        <h3>Your Budgets</h3>
+
+        <div id="budget-list">
+            <p>No budgets set yet.</p>
+        </div>
+
+    </div>
+
+</section>
+</div>
+
+<!-- Add Transaction -->
+
+
+     
+</div>
+    </main>
+
+
+    <div id="settings-page" class="app-page">
+    <button id="open-settings-button">
+    Settings
+</button>
+   <section id="settings">
+    <h2>Settings</h2>
+<div class="dark-mode-setting">
+
+    <div>
+        <strong>Dark Mode</strong>
+        <p>Switch between Light Mode and Dark Mode.</p>
+    </div>
+
+    <label class="switch">
+        <input type="checkbox" id="dark-mode-toggle">
+        <span class="switch-slider"></span>
+    </label>
+
+</div>
+
+    <button id="settings-change-pin">
+        Change PIN
+    </button>
+</section>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+
+<nav class="bottom-nav">
+
+    <button class="nav-button active" data-page="home">
+        <span>⌂</span>
+        <small>Home</small>
+    </button>
+
+    <button class="nav-button" data-page="transactions">
+        <span>⇄</span>
+        <small>Transactions</small>
+    </button>
+
+    <button class="nav-button" data-page="analytics">
+        <span>◉</span>
+        <small>Analytics</small>
+    </button>
+
+    <button class="nav-button" data-page="savings">
+        <span>♧</span>
+        <small>Savings</small>
+    </button>
+
+    <button class="nav-button" data-page="settings">
+        <span>⚙</span>
+        <small>Settings</small>
+    </button>
+
+</nav>
+
+<script src="script.js"></script>
+
+</body>
+
+</html>
+
+
