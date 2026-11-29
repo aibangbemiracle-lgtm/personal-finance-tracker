@@ -1,3 +1,4 @@
+
 // FIREBASE CONNECTION
 const firebaseConfig = {
     apiKey: "AIzaSyCYbVU3T87PBdifn8SqSt9Ni9VLPk6bRbo",
@@ -16,10 +17,8 @@ const db = firebase.firestore();
 
 console.log("Firebase connected!");
 
-
 // FIREBASE SIGN-IN
 window.addEventListener("load", function() {
-
     const loginBox = document.createElement("div");
 
     loginBox.style.cssText = `
@@ -46,7 +45,7 @@ window.addEventListener("load", function() {
             placeholder="Your password"
             style="width:95%;padding:10px;margin-bottom:8px;">
 
-        <button id="firebase-login"
+        <button id="firebase-login" type="button"
             style="padding:10px;width:100%;background:#2563eb;color:white;border:0;">
             Sign In
         </button>
@@ -57,16 +56,17 @@ window.addEventListener("load", function() {
     document.body.appendChild(loginBox);
 
     document.getElementById("firebase-login").onclick = async function() {
-        const email = document.getElementById("firebase-email").value;
+        const email = document.getElementById("firebase-email").value.trim();
         const password = document.getElementById("firebase-password").value;
         const message = document.getElementById("firebase-message");
 
         try {
+            message.textContent = "Signing in...";
             await auth.signInWithEmailAndPassword(email, password);
             message.textContent = "Signed in successfully!";
         } catch (error) {
             message.textContent = error.message;
+            console.error("Firebase sign-in error:", error);
         }
     };
-
 });
