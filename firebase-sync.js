@@ -1,7 +1,7 @@
 
 // FIREBASE CONNECTION
 const firebaseConfig = {
-    apiKey: "AIzaSyCYbVU3T87PBdifn8SqSt9Ni9VLP6kBbo",
+    apiKey: AIzaSyCYbVU3T87PBdifn8SqSt9Ni9VLPk6bRbo
     authDomain: "personal-finance-tracker-4cad3.firebaseapp.com",
     projectId: "personal-finance-tracker-4cad3",
     storageBucket: "personal-finance-tracker-4cad3.firebasestorage.app",
