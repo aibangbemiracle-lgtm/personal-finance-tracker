@@ -1306,3 +1306,162 @@ body.dark-mode .form-description {
 .dark-mode-setting .switch input:checked + .switch-slider::before {
     transform: translateX(22px);
 }
+
+/* MOBILE PHONE LAYOUT FIX */
+
+@media screen and (max-width: 600px) {
+
+    html {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    body {
+        width: 100%;
+        padding: 0 0 90px 0;
+        overflow-x: hidden;
+    }
+
+    .container,
+    .header {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto 15px;
+    }
+
+    .header {
+        padding: 18px 12px;
+    }
+
+    .header h1 {
+        font-size: 21px;
+    }
+
+    .app-page {
+        width: 100%;
+        padding: 10px;
+        overflow-x: hidden;
+    }
+
+    section,
+    .analytics-card,
+    .balance-card,
+    .summary-card,
+    .form-section,
+    .history-section,
+    .savings-section {
+        width: 100%;
+        max-width: 100%;
+        padding: 16px;
+        margin-bottom: 15px;
+        border-radius: 14px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    h2 {
+        font-size: 19px;
+    }
+
+    h3 {
+        font-size: 16px;
+    }
+
+    .balance-card h1 {
+        font-size: 27px;
+        overflow-wrap: anywhere;
+    }
+
+    .summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 13px;
+        min-width: 0;
+    }
+
+    .summary-card h2 {
+        font-size: 17px;
+        overflow-wrap: anywhere;
+    }
+
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+        font-size: 16px;
+    }
+
+    .analytics-section,
+    .monthly-report,
+    .category-summary,
+    .expense-breakdown,
+    .budget-section {
+        width: 100%;
+        max-width: 100%;
+        margin-top: 15px;
+    }
+
+    .expense-breakdown .analytics-card {
+        padding: 12px;
+    }
+
+    #expense-chart {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+    }
+
+    #expense-legend {
+        grid-template-columns: 1fr;
+    }
+
+    .analytics-card p {
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .bottom-nav {
+        width: 100%;
+        left: 0;
+        bottom: 0;
+        padding: 8px 2px;
+        display: flex;
+        justify-content: space-around;
+    }
+
+    .nav-button {
+        flex: 1;
+        min-width: 0;
+        padding: 6px 2px;
+        font-size: 19px;
+        background: transparent !important;
+        color: #64748b;
+        gap: 4px;
+    }
+
+    .nav-button.active {
+        background: transparent !important;
+        color: #2563eb;
+    }
+
+    .nav-button small {
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    .transaction-item {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .dark-mode-setting {
+        gap: 10px;
+        padding: 14px;
+    }
+}
