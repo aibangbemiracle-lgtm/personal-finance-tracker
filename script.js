@@ -1251,3 +1251,110 @@ if ("serviceWorker" in navigator) {
             });
     });
 }
+
+
+
+// FREE SMART FINANCE ASSISTANT
+
+function getSmartFinanceInsights() {
+
+    const records = JSON.parse(
+        localStorage.getItem("financeTransactions") || "[]"
+    );
+
+    const savings = JSON.parse(
+        localStorage.getItem("financeSavings") ||
+        '{"target":0,"saved":0}'
+    );
+
+    const currentMonth = new Date().toISOString().slice(0, 7);
+
+    const monthlyRecords = records.filter(item =>
+        item.date && item.date.startsWith(currentMonth)
+    );
+
+    const income = monthlyRecords
+        .filter(item => item.type === "income")
+        .reduce((total, item) => total + Number(item.amount || 0), 0);
+
+    const expenses = monthlyRecords
+        .filter(item => item.type === "expense")
+        .reduce((total, item) => total + Number(item.amount || 0), 0);
+
+    const balance = income - expenses;
+
+    const categoryTotals = {};
+
+    monthlyRecords
+        .filter(item => item.type === "expense")
+        .forEach(item => {
+            const category = item.category || "other";
+
+            categoryTotals[category] =
+                (categoryTotals[category] || 0) +
+                Number(item.amount || 0);
+        });
+
+    const insights = [];
+
+    if (monthlyRecords.length === 0) {
+        insights.push(
+            "You have no transactions recorded this month yet. Add your income and expenses to receive financial insights."
+        );
+
+        return insights;
+    }
+
+    insights.push(
+        "Your income this month is ₦" + income.toLocaleString("en-NG") + "."
+    );
+
+    insights.push(
+        "Your expenses this month are ₦" + expenses.toLocaleString("en-NG") + "."
+    );
+
+    if (balance > 0) {
+        insights.push(
+            "You have ₦" + balance.toLocaleString("en-NG") +
+            " remaining after your recorded expenses. Consider saving some of it."
+        );
+    } else if (balance < 0) {
+        insights.push(
+            "Your expenses are higher than your income by ₦" +
+            Math.abs(balance).toLocaleString("en-NG") +
+            ". Review your spending and look for expenses you can reduce."
+        );
+    } else {
+        insights.push(
+            "Your income and expenses are equal this month. Try to create room for savings."
+        );
+    }
+
+    const categories = Object.entries(categoryTotals)
+        .sort((a, b) => b[1] - a[1]);
+
+    if (categories.length > 0) {
+        insights.push(
+            "Your biggest spending category is " +
+            categories[0][0] + " (₦" +
+            categories[0][1].toLocaleString("en-NG") + ")."
+        );
+    }
+
+    if (Number(savings.target) > 0) {
+        const progress =
+            (Number(savings.saved) / Number(savings.target)) * 100;
+
+        insights.push(
+            "You have reached " +
+            Math.min(100, Math.round(progress)) +
+            "% of your savings goal."
+        );
+    } else {
+        insights.push(
+            "Consider setting a savings goal to help build a saving habit."
+        );
+    }
+
+    return insights;
+}
