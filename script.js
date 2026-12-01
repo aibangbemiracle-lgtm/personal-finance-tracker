@@ -1358,3 +1358,27 @@ function getSmartFinanceInsights() {
 
     return insights;
 }
+
+// DISPLAY SMART FINANCE INSIGHTS
+
+function showSmartFinanceInsights() {
+
+    const insights = getSmartFinanceInsights();
+
+    const display = document.getElementById("finance-insights");
+
+    if (!display) return;
+
+    display.innerHTML = "";
+
+    insights.forEach(function(insight) {
+
+        const paragraph = document.createElement("p");
+
+        paragraph.textContent = "💡 " + insight;
+
+        display.appendChild(paragraph);
+
+    });
+
+}
