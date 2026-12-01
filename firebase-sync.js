@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 
-   
+    
     // UPLOAD LAPTOP RECORDS
     uploadButton.addEventListener("click", async function() {
 
@@ -252,6 +252,239 @@ document.addEventListener("DOMContentLoaded", function() {
 
         } catch (error) {
             message.textContent = "Download failed: " + error.message;
+        }
+    });
+
+});
+
+// AUTOMATIC CLOUD SYNCHRONIZATION
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    let cloudSyncReady = false;
+    let applyingCloudData = false;
+    let syncTimer = null;
+    let stopCloudListener = null;
+
+    // SAVE LOCAL DATA TO FIREBASE
+    async function uploadLocalData() {
+
+        const user = auth.currentUser;
+
+        if (!user || !cloudSyncReady || applyingCloudData) {
+            return;
+        }
+
+        try {
+
+            const documentRef = db
+                .collection("users")
+                .doc(user.uid)
+                .collection("appData")
+                .doc("main");
+
+            await documentRef.set({
+                transactions: JSON.parse(
+                    localStorage.getItem("financeTransactions") || "[]"
+                ),
+                savings: JSON.parse(
+                    localStorage.getItem("financeSavings") ||
+                    '{"target":0,"saved":0}'
+                ),
+                budgets: JSON.parse(
+                    localStorage.getItem("financeBudgets") || "[]"
+                ),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            console.log("Automatic cloud sync completed!");
+
+        } catch (error) {
+            console.error("Automatic sync failed:", error);
+        }
+    }
+
+    // WAIT BRIEFLY BEFORE UPLOADING
+    function scheduleCloudSync() {
+
+        if (!cloudSyncReady || applyingCloudData) {
+            return;
+        }
+
+        clearTimeout(syncTimer);
+
+        syncTimer = setTimeout(uploadLocalData, 1000);
+    }
+
+    // AUTOMATICALLY APPLY CLOUD CHANGES
+    function startCloudListener(user) {
+
+        if (stopCloudListener) {
+            stopCloudListener();
+        }
+
+        cloudSyncReady = false;
+
+        const documentRef = db
+            .collection("users")
+            .doc(user.uid)
+            .collection("appData")
+            .doc("main");
+
+        stopCloudListener = documentRef.onSnapshot(async function(snapshot) {
+
+            try {
+
+                if (!snapshot.exists) {
+
+                    cloudSyncReady = true;
+                    await uploadLocalData();
+                    return;
+                }
+
+                const data = snapshot.data();
+
+                applyingCloudData = true;
+
+                const cloudTransactions = data.transactions || [];
+                const cloudSavings = data.savings || {
+                    target: 0,
+                    saved: 0
+                };
+                const cloudBudgets = data.budgets || [];
+
+                const localTransactions = JSON.parse(
+                    localStorage.getItem("financeTransactions") || "[]"
+                );
+
+                const localSavings = JSON.parse(
+                    localStorage.getItem("financeSavings") ||
+                    '{"target":0,"saved":0}'
+                );
+
+                const localBudgets = JSON.parse(
+                    localStorage.getItem("financeBudgets") || "[]"
+                );
+
+                const cloudDataString = JSON.stringify({
+                    transactions: cloudTransactions,
+                    savings: cloudSavings,
+                    budgets: cloudBudgets
+                });
+
+                const localDataString = JSON.stringify({
+                    transactions: localTransactions,
+                    savings: localSavings,
+                    budgets: localBudgets
+                });
+
+                if (cloudDataString !== localDataString) {
+
+                    localStorage.setItem(
+                        "financeTransactions",
+                        JSON.stringify(cloudTransactions)
+                    );
+
+                    localStorage.setItem(
+                        "financeSavings",
+                        JSON.stringify(cloudSavings)
+                    );
+
+                    localStorage.setItem(
+                        "financeBudgets",
+                        JSON.stringify(cloudBudgets)
+                    );
+
+                    // UPDATE THE APP'S LIVE DATA
+                    transactions = cloudTransactions;
+                    savingsData = cloudSavings;
+                    budgets = cloudBudgets;
+
+                    if (typeof updateDashboard === "function") {
+                        updateDashboard();
+                    }
+
+                    if (typeof displayTransactions === "function") {
+                        displayTransactions();
+                    }
+
+                    if (typeof updateSavingsDisplay === "function") {
+                        updateSavingsDisplay();
+                    }
+
+                    if (typeof displayBudgets === "function") {
+                        displayBudgets();
+                    }
+
+                    if (typeof updateMonthlyReport === "function") {
+                        updateMonthlyReport();
+                    }
+
+                    if (typeof updateCategorySummary === "function") {
+                        updateCategorySummary();
+                    }
+
+                    if (typeof updateExpenseChart === "function") {
+                        updateExpenseChart();
+                    }
+
+                    console.log("Cloud changes received!");
+                }
+
+                cloudSyncReady = true;
+                applyingCloudData = false;
+
+            } catch (error) {
+
+                applyingCloudData = false;
+                console.error("Cloud listener error:", error);
+            }
+
+        }, function(error) {
+
+            cloudSyncReady = false;
+            console.error("Cloud connection error:", error);
+        });
+    }
+
+    // AUTOMATICALLY SYNC WHEN LOCAL SAVE FUNCTIONS RUN
+    function connectSaveFunction(functionName) {
+
+        const originalFunction = window[functionName];
+
+        if (typeof originalFunction !== "function") {
+            console.warn(functionName + " was not found.");
+            return;
+        }
+
+        window[functionName] = function(...args) {
+
+            const result = originalFunction.apply(this, args);
+
+            scheduleCloudSync();
+
+            return result;
+        };
+    }
+
+    connectSaveFunction("saveTransactions");
+    connectSaveFunction("saveSavings");
+    connectSaveFunction("saveBudgets");
+
+    // CONNECT WHEN USER SIGNS IN
+    auth.onAuthStateChanged(function(user) {
+
+        if (user) {
+            startCloudListener(user);
+            console.log("Automatic cloud sync is active!");
+        } else {
+
+            cloudSyncReady = false;
+
+            if (stopCloudListener) {
+                stopCloudListener();
+                stopCloudListener = null;
+            }
         }
     });
 
