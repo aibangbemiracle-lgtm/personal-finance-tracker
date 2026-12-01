@@ -89,6 +89,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     });
 
+   
     // UPLOAD LAPTOP RECORDS
     uploadButton.addEventListener("click", async function() {
 
@@ -100,7 +101,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         try {
-            message.textContent = "Checking cloud data...";
+            message.textContent = "Preparing records...";
 
             const documentRef = db
                 .collection("users")
@@ -110,50 +111,90 @@ document.addEventListener("DOMContentLoaded", function() {
 
             const cloudDocument = await documentRef.get();
 
-            if (cloudDocument.exists) {
-                message.textContent =
-                    "Cloud data already exists. Upload stopped to protect your records.";
-                return;
-            }
-
-            const transactions = JSON.parse(
+            const laptopTransactions = JSON.parse(
                 localStorage.getItem("financeTransactions") || "[]"
             );
 
-            const savings = JSON.parse(
+            const laptopSavings = JSON.parse(
                 localStorage.getItem("financeSavings") ||
                 '{"target":0,"saved":0}'
             );
 
-            const budgets = JSON.parse(
+            const laptopBudgets = JSON.parse(
                 localStorage.getItem("financeBudgets") || "[]"
             );
 
-            if (
-                transactions.length === 0 &&
-                savings.target === 0 &&
-                savings.saved === 0 &&
-                budgets.length === 0
-            ) {
-                message.textContent =
-                    "No laptop records found. Upload stopped.";
-                return;
+            let cloudTransactions = [];
+            let cloudSavings = {target: 0, saved: 0};
+            let cloudBudgets = [];
+
+            if (cloudDocument.exists) {
+                const cloudData = cloudDocument.data();
+
+                cloudTransactions = cloudData.transactions || [];
+                cloudSavings = cloudData.savings || cloudSavings;
+                cloudBudgets = cloudData.budgets || [];
             }
 
+            // COMBINE TRANSACTIONS WITHOUT DUPLICATES
+            const combinedTransactions = [...cloudTransactions];
+
+            laptopTransactions.forEach(function(transaction) {
+
+                const alreadyExists = combinedTransactions.some(
+                    function(existing) {
+                        return (
+                            existing.date === transaction.date &&
+                            existing.description === transaction.description &&
+                            Number(existing.amount) === Number(transaction.amount) &&
+                            existing.type === transaction.type &&
+                            existing.category === transaction.category
+                        );
+                    }
+                );
+
+                if (!alreadyExists) {
+                    combinedTransactions.push(transaction);
+                }
+            });
+
+            // COMBINE BUDGETS WITHOUT DUPLICATES
+            const combinedBudgets = [...cloudBudgets];
+
+            laptopBudgets.forEach(function(budget) {
+                const alreadyExists = combinedBudgets.some(
+                    function(existing) {
+                        return JSON.stringify(existing) === JSON.stringify(budget);
+                    }
+                );
+
+                if (!alreadyExists) {
+                    combinedBudgets.push(budget);
+                }
+            });
+
+            // KEEP LAPTOP SAVINGS IF THEY CONTAIN A GOAL
+            const combinedSavings =
+                (Number(laptopSavings.target) > 0 ||
+                 Number(laptopSavings.saved) > 0)
+                    ? laptopSavings
+                    : cloudSavings;
+
             await documentRef.set({
-                transactions: transactions,
-                savings: savings,
-                budgets: budgets,
+                transactions: combinedTransactions,
+                savings: combinedSavings,
+                budgets: combinedBudgets,
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             });
 
             message.textContent =
-                "Laptop records uploaded successfully!";
+                "Upload successful! Your records have been combined.";
 
         } catch (error) {
             message.textContent = "Upload failed: " + error.message;
         }
     });
+
 
     // DOWNLOAD CLOUD RECORDS
     downloadButton.addEventListener("click", async function() {
