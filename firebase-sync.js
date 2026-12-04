@@ -126,14 +126,14 @@ document.addEventListener("DOMContentLoaded", function() {
 
             let cloudTransactions = [];
             let cloudSavings = {target: 0, saved: 0};
-            let cloudBudgets = [];
+            let cloudBudgets = {};
 
             if (cloudDocument.exists) {
                 const cloudData = cloudDocument.data();
 
                 cloudTransactions = cloudData.transactions || [];
                 cloudSavings = cloudData.savings || cloudSavings;
-                cloudBudgets = cloudData.budgets || [];
+                cloudBudgets = cloudData.budgets || {};
             }
 
             // COMBINE TRANSACTIONS WITHOUT DUPLICATES
@@ -158,20 +158,11 @@ document.addEventListener("DOMContentLoaded", function() {
                 }
             });
 
-            // COMBINE BUDGETS WITHOUT DUPLICATES
-            const combinedBudgets = [...cloudBudgets];
-
-            laptopBudgets.forEach(function(budget) {
-                const alreadyExists = combinedBudgets.some(
-                    function(existing) {
-                        return JSON.stringify(existing) === JSON.stringify(budget);
-                    }
-                );
-
-                if (!alreadyExists) {
-                    combinedBudgets.push(budget);
-                }
-            });
+            // COMBINE BUDGETS
+const combinedBudgets = {
+    ...(Array.isArray(cloudBudgets) ? {} : cloudBudgets),
+    ...(Array.isArray(laptopBudgets) ? {} : laptopBudgets)
+};
 
             // KEEP LAPTOP SAVINGS IF THEY CONTAIN A GOAL
             const combinedSavings =
@@ -244,7 +235,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
             localStorage.setItem(
                 "financeBudgets",
-                JSON.stringify(data.budgets || [])
+                JSON.stringify(data.budgets || {})
             );
 
             message.textContent =
@@ -292,7 +283,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     '{"target":0,"saved":0}'
                 ),
                 budgets: JSON.parse(
-                    localStorage.getItem("financeBudgets") || "[]"
+                   localStorage.getItem("financeBudgets") || "{}"
                 ),
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             });
