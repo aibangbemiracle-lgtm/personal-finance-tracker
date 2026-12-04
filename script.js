@@ -731,7 +731,7 @@ const budgetList = document.getElementById("budget-list");
 
 // LOAD SAVED BUDGETS
 
-let budgets = [];
+let budgets = {};
 
 try {
     budgets = JSON.parse(localStorage.getItem("financeBudgets")) || {};
@@ -1254,6 +1254,7 @@ if ("serviceWorker" in navigator) {
 
 
 
+
 // FREE SMART FINANCE ASSISTANT
 
 function getSmartFinanceInsights() {
@@ -1270,7 +1271,8 @@ function getSmartFinanceInsights() {
     const currentMonth = new Date().toISOString().slice(0, 7);
 
     const monthlyRecords = records.filter(item =>
-        item.date && item.date.startsWith(currentMonth)
+        item.date &&
+        getTransactionMonth(item.date) === currentMonth
     );
 
     const income = monthlyRecords
@@ -1301,47 +1303,130 @@ function getSmartFinanceInsights() {
         insights.push(
             "You have no transactions recorded this month yet. Add your income and expenses to receive financial insights."
         );
-
-        return insights;
-    }
-
-    insights.push(
-        "Your income this month is ₦" + income.toLocaleString("en-NG") + "."
-    );
-
-    insights.push(
-        "Your expenses this month are ₦" + expenses.toLocaleString("en-NG") + "."
-    );
-
-    if (balance > 0) {
-        insights.push(
-            "You have ₦" + balance.toLocaleString("en-NG") +
-            " remaining after your recorded expenses. Consider saving some of it."
-        );
-    } else if (balance < 0) {
-        insights.push(
-            "Your expenses are higher than your income by ₦" +
-            Math.abs(balance).toLocaleString("en-NG") +
-            ". Review your spending and look for expenses you can reduce."
-        );
     } else {
+
         insights.push(
-            "Your income and expenses are equal this month. Try to create room for savings."
+            "Your income this month is ₦" +
+            income.toLocaleString("en-NG") + "."
         );
+
+        insights.push(
+            "Your expenses this month are ₦" +
+            expenses.toLocaleString("en-NG") + "."
+        );
+
+        if (income > 0) {
+            const spendingRate = (expenses / income) * 100;
+
+            insights.push(
+                "You have spent " +
+                Math.round(spendingRate) +
+                "% of your recorded monthly income."
+            );
+        }
+
+        if (balance > 0) {
+            insights.push(
+                "You have ₦" +
+                balance.toLocaleString("en-NG") +
+                " remaining after expenses. Consider saving some of it."
+            );
+        } else if (balance < 0) {
+            insights.push(
+                "Your expenses are higher than your income by ₦" +
+                Math.abs(balance).toLocaleString("en-NG") +
+                ". Review your spending."
+            );
+        } else {
+            insights.push(
+                "Your income and expenses are equal this month. Try to create room for savings."
+            );
+        }
+
+        const categories = Object.entries(categoryTotals)
+            .sort((a, b) => b[1] - a[1]);
+
+        if (categories.length > 0) {
+            insights.push(
+                "Your biggest spending category is " +
+                categories[0][0] + " (₦" +
+                categories[0][1].toLocaleString("en-NG") + ")."
+            );
+        }
     }
 
-    const categories = Object.entries(categoryTotals)
-        .sort((a, b) => b[1] - a[1]);
+    // BUDGET ANALYSIS
 
-    if (categories.length > 0) {
+    const budgetData =
+        typeof budgets !== "undefined" && budgets
+            ? budgets
+            : {};
+
+    const budgetCategories = Object.keys(budgetData);
+
+    if (budgetCategories.length === 0) {
+
         insights.push(
-            "Your biggest spending category is " +
-            categories[0][0] + " (₦" +
-            categories[0][1].toLocaleString("en-NG") + ")."
+            "You have not set any budgets yet. Create budgets to monitor your spending."
         );
+
+    } else {
+
+        budgetCategories.forEach(function(category) {
+
+            const budgetAmount = Number(budgetData[category] || 0);
+
+            if (budgetAmount <= 0) return;
+
+            const spent = monthlyRecords
+                .filter(item =>
+                    item.type === "expense" &&
+                    item.category === category
+                )
+                .reduce(
+                    (total, item) =>
+                        total + Number(item.amount || 0),
+                    0
+                );
+
+            const remaining = budgetAmount - spent;
+            const percentage = (spent / budgetAmount) * 100;
+
+            if (percentage >= 100) {
+
+                insights.push(
+                    "Budget warning: You have exceeded your " +
+                    category + " budget by ₦" +
+                    Math.abs(remaining).toLocaleString("en-NG") + "."
+                );
+
+            } else if (percentage >= 80) {
+
+                insights.push(
+                    "Budget alert: You have used " +
+                    Math.round(percentage) + "% of your " +
+                    category + " budget. Only ₦" +
+                    remaining.toLocaleString("en-NG") +
+                    " remains."
+                );
+
+            } else {
+
+                insights.push(
+                    "Your " + category +
+                    " budget is within limit. You have ₦" +
+                    remaining.toLocaleString("en-NG") +
+                    " remaining."
+                );
+            }
+
+        });
     }
+
+    // SAVINGS ANALYSIS
 
     if (Number(savings.target) > 0) {
+
         const progress =
             (Number(savings.saved) / Number(savings.target)) * 100;
 
@@ -1350,14 +1435,17 @@ function getSmartFinanceInsights() {
             Math.min(100, Math.round(progress)) +
             "% of your savings goal."
         );
+
     } else {
+
         insights.push(
-            "Consider setting a savings goal to help build a saving habit."
+            "Consider setting a savings goal to build a saving habit."
         );
     }
 
     return insights;
 }
+
 
 // DISPLAY SMART FINANCE INSIGHTS
 
@@ -1382,3 +1470,4 @@ function showSmartFinanceInsights() {
     });
 
 }
+window.showSmartFinanceInsights = showSmartFinanceInsights;
