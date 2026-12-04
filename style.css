@@ -1465,3 +1465,36 @@ body.dark-mode .form-description {
         padding: 14px;
     }
 }
+
+
+/* =====================================
+
+/* SMART FINANCE ASSISTANT */
+
+#smart-finance-assistant {
+    background: #f1f5f9;
+    color: #1f2937;
+}
+
+#smart-finance-assistant h2 {
+    color: #1e293b;
+}
+
+#smart-finance-assistant p,
+#finance-insights {
+    color: #1f2937;
+    line-height: 1.7;
+}
+
+/* SMART FINANCE ASSISTANT - DARK MODE */
+
+body.dark-mode #smart-finance-assistant {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+}
+
+body.dark-mode #smart-finance-assistant h2,
+body.dark-mode #smart-finance-assistant p,
+body.dark-mode #finance-insights {
+    color: #f8fafc !important;
+}
