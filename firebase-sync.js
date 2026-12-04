@@ -337,37 +337,51 @@ document.addEventListener("DOMContentLoaded", function() {
 
                 applyingCloudData = true;
 
-                const cloudTransactions = data.transactions || [];
-                const cloudSavings = data.savings || {
-                    target: 0,
-                    saved: 0
-                };
-                const cloudBudgets = data.budgets || [];
+   const cloudTransactions = data.transactions || [];
 
-                const localTransactions = JSON.parse(
-                    localStorage.getItem("financeTransactions") || "[]"
-                );
+const cloudSavings = data.savings || {
+    target: 0,
+    saved: 0
+};
 
-                const localSavings = JSON.parse(
-                    localStorage.getItem("financeSavings") ||
-                    '{"target":0,"saved":0}'
-                );
+const cloudBudgets =
+    data.budgets && !Array.isArray(data.budgets)
+        ? data.budgets
+        : {};
 
-                const localBudgets = JSON.parse(
-                    localStorage.getItem("financeBudgets") || "[]"
-                );
+const localTransactions = JSON.parse(
+    localStorage.getItem("financeTransactions") || "[]"
+);
 
-                const cloudDataString = JSON.stringify({
-                    transactions: cloudTransactions,
-                    savings: cloudSavings,
-                    budgets: cloudBudgets
-                });
+const localSavings = JSON.parse(
+    localStorage.getItem("financeSavings") ||
+    '{"target":0,"saved":0}'
+);
 
-                const localDataString = JSON.stringify({
-                    transactions: localTransactions,
-                    savings: localSavings,
-                    budgets: localBudgets
-                });
+const savedLocalBudgets = JSON.parse(
+    localStorage.getItem("financeBudgets") || "{}"
+);
+
+const localBudgets = Array.isArray(savedLocalBudgets)
+    ? {}
+    : savedLocalBudgets;
+
+const combinedBudgets = {
+    ...cloudBudgets,
+    ...localBudgets
+};
+
+const cloudDataString = JSON.stringify({
+    transactions: cloudTransactions,
+    savings: cloudSavings,
+    budgets: combinedBudgets
+});
+
+const localDataString = JSON.stringify({
+    transactions: localTransactions,
+    savings: localSavings,
+    budgets: localBudgets
+});
 
                 if (cloudDataString !== localDataString) {
 
@@ -383,13 +397,13 @@ document.addEventListener("DOMContentLoaded", function() {
 
                     localStorage.setItem(
                         "financeBudgets",
-                        JSON.stringify(cloudBudgets)
+                       JSON.stringify(combinedBudgets)
                     );
 
                     // UPDATE THE APP'S LIVE DATA
                     transactions = cloudTransactions;
                     savingsData = cloudSavings;
-                    budgets = cloudBudgets;
+                    budgets = combinedBudgets;
 
                     if (typeof updateDashboard === "function") {
                         updateDashboard();
