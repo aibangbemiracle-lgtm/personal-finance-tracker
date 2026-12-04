@@ -1498,3 +1498,17 @@ body.dark-mode #smart-finance-assistant p,
 body.dark-mode #finance-insights {
     color: #f8fafc !important;
 }
+
+/* DARK MODE SETTINGS CARD FIX */
+
+body.dark-mode .dark-mode-setting {
+    background: #1e293b !important;
+}
+
+body.dark-mode .dark-mode-setting strong {
+    color: #f8fafc !important;
+}
+
+body.dark-mode .dark-mode-setting p {
+    color: #cbd5e1 !important;
+}
