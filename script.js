@@ -1499,3 +1499,63 @@ document.getElementById("backup-data-button").addEventListener("click", function
     alert("Your finance backup has been downloaded successfully!");
 
 });
+
+// RESTORE MY FINANCE DATA
+
+document.getElementById("restore-data-button").addEventListener("click", function () {
+
+    document.getElementById("restore-file-input").click();
+
+});
+
+document.getElementById("restore-file-input").addEventListener("change", function (event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function () {
+
+        try {
+
+            const backupData = JSON.parse(reader.result);
+
+            if (
+                backupData.version !== 1 ||
+                !Array.isArray(backupData.transactions) ||
+                typeof backupData.savings !== "object" ||
+                backupData.savings === null ||
+                typeof backupData.budgets !== "object" ||
+                backupData.budgets === null ||
+                Array.isArray(backupData.budgets)
+            ) {
+                throw new Error("Invalid backup file");
+            }
+
+            if (!confirm("Restoring this backup will replace your current transactions, savings and budgets. Continue?")) {
+                return;
+            }
+
+            localStorage.setItem("financeTransactions", JSON.stringify(backupData.transactions));
+            localStorage.setItem("financeSavings", JSON.stringify(backupData.savings));
+            localStorage.setItem("financeBudgets", JSON.stringify(backupData.budgets));
+
+            alert("Backup restored successfully! Your app will now reload.");
+
+            location.reload();
+
+        } catch (error) {
+
+            alert("Invalid backup file. Your existing records have not been changed.");
+
+        }
+
+    };
+
+    reader.readAsText(file);
+
+    event.target.value = "";
+
+});
