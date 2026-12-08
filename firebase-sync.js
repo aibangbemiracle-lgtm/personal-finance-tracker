@@ -1024,4 +1024,4 @@ auth.onAuthStateChanged(async function(user) {
         }
     }
 });
-    });
+ });
