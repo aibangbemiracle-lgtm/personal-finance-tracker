@@ -1471,3 +1471,31 @@ function showSmartFinanceInsights() {
 
 }
 window.showSmartFinanceInsights = showSmartFinanceInsights;
+
+// BACKUP MY FINANCE DATA
+
+document.getElementById("backup-data-button").addEventListener("click", function () {
+
+    const backupData = {
+        version: 1,
+        date: new Date().toISOString(),
+        transactions: JSON.parse(localStorage.getItem("financeTransactions") || "[]"),
+        savings: JSON.parse(localStorage.getItem("financeSavings") || '{"target":0,"saved":0}'),
+        budgets: JSON.parse(localStorage.getItem("financeBudgets") || "{}")
+    };
+
+    const file = new Blob(
+        [JSON.stringify(backupData, null, 2)],
+        { type: "application/json" }
+    );
+
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "my-finance-backup.json";
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+
+    alert("Your finance backup has been downloaded successfully!");
+
+});
