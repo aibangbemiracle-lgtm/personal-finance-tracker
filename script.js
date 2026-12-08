@@ -1541,6 +1541,7 @@ document.getElementById("restore-file-input").addEventListener("change", functio
             localStorage.setItem("financeTransactions", JSON.stringify(backupData.transactions));
             localStorage.setItem("financeSavings", JSON.stringify(backupData.savings));
             localStorage.setItem("financeBudgets", JSON.stringify(backupData.budgets));
+            localStorage.setItem("financeBackupPendingSync", "true");
 
             alert("Backup restored successfully! Your app will now reload.");
 
